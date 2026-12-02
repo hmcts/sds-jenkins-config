@@ -48,6 +48,56 @@ orgs.each { Map org ->
     }
 }
 
+// Keep private mapping credentials and workspaces outside repository discovery.
+if (!isSandbox()) {
+    folder('CourtFinesPrivateConfig') {
+        description('Restricted Court Fines configuration loading; Platform Operations managed')
+        configure { node ->
+            def properties = node / 'properties'
+            def acl = properties.appendNode(
+                'com.microsoft.jenkins.azuread.AzureAdAuthorizationMatrixFolderProperty'
+            )
+            acl.appendNode('inheritanceStrategy', [
+                class: 'org.jenkinsci.plugins.matrixauth.inheritance.NonInheritingStrategy'
+            ])
+            def platformOperations = 'DTS Platform Operations (e7ea2042-4ced-45dd-8ae3-e051c6551789)'
+            ['Read', 'Build', 'Cancel', 'Configure', 'Create', 'Delete', 'Workspace'].each { permission ->
+                acl.appendNode('permission', "GROUP:hudson.model.Item.${permission}:${platformOperations}")
+            }
+        }
+    }
+}
+
+
+if (!isSandbox()) {
+    pipelineJob('CourtFinesPrivateConfig/initialise-pr-database') {
+        description('Trusted Court Fines PR database loader; disabled pending access verification')
+        disabled(true)
+        parameters {
+            stringParam('PR_NUMBER', '', 'Existing fresh Court Fines PR database to initialise')
+        }
+        definition {
+            cpsScm {
+                scm {
+                    git {
+                        remote {
+                            url('https://github.com/hmcts/courtfines-app.git')
+                            credentials('hmcts-jenkins-cnp')
+                        }
+                        branch('c438154fd756369c206aa8057d10fd563a810b31')
+                    }
+                }
+                scriptPath('Jenkinsfile_private_config')
+                lightweight(true)
+            }
+        }
+        logRotator {
+            daysToKeep(14)
+            numToKeep(20)
+        }
+    }
+}
+
 if (isSandbox()) {
     Map pipelineTestOrg = [
             name                           : 'Pipeline_Test',
