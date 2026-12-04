@@ -1,5 +1,8 @@
 import org.yaml.snakeyaml.Yaml
 
+// Use SDS dedicated Github App
+String sdsGithubCredentialsId = 'hmcts-jenkins-sds'
+
 private boolean isSandbox() {
     def locationConfig = jenkins.model.JenkinsLocationConfiguration.get()
     if (locationConfig != null && locationConfig.getUrl() != null) {
@@ -37,7 +40,7 @@ Set<String> loadApprovedRepos() {
 Set<String> approvedRepos = loadApprovedRepos()
 
 List<Map> orgs = [
-    [name: 'HMCTS', credentialsId: 'hmcts-jenkins-cnp', displayName: 'HMCTS', topic: 'jenkins-sds'],
+    [name: 'HMCTS', credentialsId: sdsGithubCredentialsId, displayName: 'HMCTS', topic: 'jenkins-sds'],
 ]
 
 orgs.each { Map org ->
@@ -82,7 +85,7 @@ if (!isSandbox()) {
                     git {
                         remote {
                             url('https://github.com/hmcts/courtfines-app.git')
-                            credentials('hmcts-jenkins-cnp')
+                            credentials(sdsGithubCredentialsId)
                         }
                         branch('c438154fd756369c206aa8057d10fd563a810b31')
                     }
@@ -105,7 +108,7 @@ if (isSandbox()) {
             regex                          : 'sds-toffee-.*',
             branchesToInclude              : 'master PR*',
             jenkinsfilePath                : 'Jenkinsfile_pipeline_test',
-            credentialsId                  : 'hmcts-jenkins-cnp',
+            credentialsId                  : sdsGithubCredentialsId,
             suppressDefaultJenkinsfile     : true,
             disableAgedRefsBranchStrategy  : true,
     ]
@@ -171,7 +174,7 @@ Closure githubOrg(Map args = [:], Set<String> approvedRepos) {
         suppressDefaultJenkinsfile = true
         enableNamedBuildBranchStrategy = true
 
-        credId = "hmcts-jenkins-cnp"
+        credId = sdsGithubCredentialsId
     }
 
     return {
