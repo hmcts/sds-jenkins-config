@@ -37,7 +37,7 @@ Set<String> loadApprovedRepos() {
 Set<String> approvedRepos = loadApprovedRepos()
 
 List<Map> orgs = [
-    [name: 'HMCTS', credentialsId: 'hmcts-jenkins-cnp', displayName: 'HMCTS', topic: 'jenkins-sds'],
+    [name: 'HMCTS', credentialsId: 'hmcts-jenkins-sds', displayName: 'HMCTS', topic: 'jenkins-sds'],
 ]
 
 orgs.each { Map org ->
@@ -82,7 +82,7 @@ if (!isSandbox()) {
                     git {
                         remote {
                             url('https://github.com/hmcts/courtfines-app.git')
-                            credentials('hmcts-jenkins-cnp')
+                            credentials('hmcts-jenkins-sds')
                         }
                         branch('c438154fd756369c206aa8057d10fd563a810b31')
                     }
@@ -105,7 +105,7 @@ if (isSandbox()) {
             regex                          : 'sds-toffee-.*',
             branchesToInclude              : 'master PR*',
             jenkinsfilePath                : 'Jenkinsfile_pipeline_test',
-            credentialsId                  : 'hmcts-jenkins-cnp',
+            credentialsId                  : 'hmcts-jenkins-sds',
             suppressDefaultJenkinsfile     : true,
             disableAgedRefsBranchStrategy  : true,
     ]
@@ -171,7 +171,7 @@ Closure githubOrg(Map args = [:], Set<String> approvedRepos) {
         suppressDefaultJenkinsfile = true
         enableNamedBuildBranchStrategy = true
 
-        credId = "hmcts-jenkins-cnp"
+        credId = 'hmcts-jenkins-sds'
     }
 
     return {

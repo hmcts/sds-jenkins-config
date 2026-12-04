@@ -3,7 +3,7 @@ node {
     branches: [[name: 'master']],
     userRemoteConfigs: [[
       url: 'https://github.com/hmcts/sds-jenkins-config.git',
-      credentialsId: 'hmcts-jenkins-cnp'
+      credentialsId: 'hmcts-jenkins-sds'
     ]]
   ])
   jobDsl scriptText: readFile('jobdsl/organisations.groovy'),
