@@ -93,7 +93,7 @@ Closure githubOrg(Map args = [:], Set<String> approvedRepos) {
     String credId = config.credentialsId
 
     String folderSuffix = ''
-    String wildcardBranchesToInclude = 'master demo PR-* perftest ithc preview'
+    String wildcardBranchesToInclude = 'master demo PR-* perftest ithc preview gh-readonly-queue/master/* gh-readonly-queue/main/*'
     boolean suppressDefaultJenkinsfile = config.suppressDefaultJenkinsfile
     boolean enableNamedBuildBranchStrategy = config.enableNamedBuildBranchStrategy
 
